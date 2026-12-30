@@ -1,50 +1,91 @@
+import { useEffect, useRef, useState } from 'react';
 import FadeIn from './FadeIn';
+
+const EMAIL = 'wanghuijing6670@163.com';
 
 type ContactItem = {
   number: string;
   name: string;
   description: string;
-  href: string;
-  external?: boolean;
+  kind: 'copy' | 'qr' | 'link';
+  href?: string;
+  qrImage?: string;
 };
 
 const CONTACTS: ContactItem[] = [
   {
     number: '01',
     name: 'Email / 邮箱',
-    description: '商务合作、工作机会或项目交流，欢迎邮件联系。【邮箱地址待补充】',
-    href: '#',
+    description: '商务合作、工作机会或项目交流，点击复制邮箱地址。',
+    kind: 'copy',
   },
   {
     number: '02',
     name: 'WeChat / 微信',
-    description: '添加好友请备注来意。【微信号待补充】',
-    href: '#',
+    description: '添加好友请备注来意，悬浮查看二维码。',
+    kind: 'qr',
+    qrImage: 'wechat-qr.svg',
   },
   {
     number: '03',
-    name: '小红书',
-    description: '分享 AI 产品实践、项目复盘与日常思考。【主页链接待补充】',
+    name: 'GitHub',
+    description: '开源项目、代码实践与 AI 产品实验。【GitHub 主页待补充】',
+    kind: 'link',
     href: '#',
-    external: true,
   },
   {
     number: '04',
-    name: '即刻',
-    description: 'AI 产品观察与阶段性记录。【主页链接待补充】',
-    href: '#',
-    external: true,
-  },
-  {
-    number: '05',
-    name: 'LinkedIn / 领英',
-    description: '职业经历与人脉连接。【主页链接待补充】',
-    href: '#',
-    external: true,
+    name: '小红书',
+    description: '分享 AI 产品实践、项目复盘与日常思考。',
+    kind: 'link',
+    href: 'https://www.xiaohongshu.com/user/profile/68441b02000000001d0083f4',
   },
 ];
 
+const HINTS: Record<ContactItem['kind'], string> = {
+  copy: '点击复制',
+  qr: '悬浮查看二维码',
+  link: '打开 ↗',
+};
+
 export default function ContactListSection() {
+  const [toast, setToast] = useState<string | null>(null);
+  const [qrOpen, setQrOpen] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const showToast = (message: string) => {
+    setToast(message);
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setToast(null), 2200);
+  };
+
+  const copyEmail = async () => {
+    if (!EMAIL || EMAIL.includes('待补充')) {
+      showToast('邮箱地址待补充');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      showToast(`已复制邮箱：${EMAIL}`);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = EMAIL;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(`已复制邮箱：${EMAIL}`);
+    }
+  };
+
   return (
     <section
       id="contact"
@@ -60,21 +101,18 @@ export default function ContactListSection() {
       </FadeIn>
 
       <div className="mx-auto max-w-5xl">
-        {CONTACTS.map((item, i) => (
-          <FadeIn key={item.number} delay={i * 0.1} y={30}>
-            <a
-              href={item.href}
-              target={item.external ? '_blank' : undefined}
-              rel={item.external ? 'noreferrer' : undefined}
-              className="group flex items-start gap-4 border-t border-[rgba(12,12,12,0.15)] py-8 transition-opacity duration-200 hover:opacity-60 sm:gap-6 sm:py-10 md:gap-10 md:py-12"
-            >
+        {CONTACTS.map((item, i) => {
+          const rowClass =
+            'contact-row group relative flex w-full items-center gap-4 border-t border-[rgba(12,12,12,0.15)] py-8 text-left sm:gap-6 sm:py-10 md:gap-10 md:py-12';
+          const content = (
+            <>
               <span
                 className="shrink-0 font-black leading-none text-[#0C0C0C]"
                 style={{ fontSize: 'clamp(3rem, 10vw, 140px)' }}
               >
                 {item.number}
               </span>
-              <div className="flex flex-col gap-2 md:gap-4">
+              <div className="flex min-w-0 flex-col gap-2 md:gap-4">
                 <h3
                   className="font-medium uppercase text-[#0C0C0C]"
                   style={{ fontSize: 'clamp(1rem, 2.2vw, 2.1rem)' }}
@@ -88,10 +126,68 @@ export default function ContactListSection() {
                   {item.description}
                 </p>
               </div>
-            </a>
-          </FadeIn>
-        ))}
+              <span className="contact-row__hint">{HINTS[item.kind]}</span>
+            </>
+          );
+
+          return (
+            <FadeIn key={item.number} delay={i * 0.1} y={30}>
+              {item.kind === 'copy' ? (
+                <button
+                  type="button"
+                  onClick={copyEmail}
+                  className={rowClass}
+                >
+                  {content}
+                </button>
+              ) : item.kind === 'qr' ? (
+                <div
+                  role="button"
+                  tabIndex={0}
+                  aria-label="查看微信二维码"
+                  onClick={() => setQrOpen((v) => !v)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setQrOpen((v) => !v);
+                    }
+                  }}
+                  className={`contact-row--qr ${rowClass} ${qrOpen ? 'is-open' : ''}`}
+                >
+                  {content}
+                  <span className="contact-row__qr" aria-hidden="true">
+                    <span className="contact-row__qr-img">
+                      <img src={item.qrImage} alt="微信二维码" />
+                    </span>
+                    <span className="contact-row__qr-cap">微信扫码添加好友</span>
+                  </span>
+                </div>
+              ) : (
+                <a
+                  href={item.href || '#'}
+                  target={item.href && item.href !== '#' ? '_blank' : undefined}
+                  rel={item.href && item.href !== '#' ? 'noreferrer' : undefined}
+                  onClick={(e) => {
+                    if (!item.href || item.href === '#') {
+                      e.preventDefault();
+                      showToast(`${item.name} 链接待补充`);
+                    }
+                  }}
+                  className={rowClass}
+                >
+                  {content}
+                </a>
+              )}
+            </FadeIn>
+          );
+        })}
       </div>
+
+      {toast && (
+        <div className="contact-toast" role="status" aria-live="polite">
+          {toast}
+        </div>
+      )}
     </section>
   );
 }
