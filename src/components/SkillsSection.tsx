@@ -2,53 +2,67 @@ import FadeIn from './FadeIn';
 
 type Skill = {
   index: string;
-  name: string;
   nameEn: string;
   subtitle: string;
   description: string;
   metric: string;
+  href: string;
 };
 
 const SKILLS: Skill[] = [
   {
     index: '01',
-    name: 'AI 产品策略',
-    nameEn: 'AI Strategy',
-    subtitle: 'AI Product Strategy',
-    description: '从用户问题与业务目标出发，定义 AI 产品的机会、边界、北极星指标与迭代节奏。',
-    metric: '0 → 1',
+    nameEn: 'HV Analysis',
+    subtitle: 'Horizontal-Vertical Analysis',
+    description:
+      '横纵分析法深度研究：纵轴讲清来龙去脉，横轴对比竞品同类，交叉给出判断，输出万字级 PDF / Markdown 报告。',
+    metric: 'Python · Deep Research',
+    href: 'https://github.com/hyejeongwong-max/hyejeong-skills/tree/main/hv-analysis',
   },
   {
     index: '02',
-    name: 'AI 能力设计',
-    nameEn: 'AI Design',
-    subtitle: 'AI Capability Design',
-    description: '模型选型与评测、Prompt / Agent / RAG 产品设计、数据闭环与效果优化。',
-    metric: 'Agent · RAG · Eval',
+    nameEn: 'Agent Cast',
+    subtitle: 'Multi-model Agent Casting',
+    description:
+      '让你正在用的 AI 编程助手在需要时调用本机其他 AI 助手（Claude / GPT / Gemini 等）：独立出方案、审改动、派活、多模型协作。',
+    metric: 'Python · Multi-model',
+    href: 'https://github.com/hyejeongwong-max/hyejeong-skills/tree/main/agent-cast',
   },
   {
     index: '03',
-    name: '产品基本功',
-    nameEn: 'Product Craft',
-    subtitle: 'Product Craft',
-    description: '用户研究与需求分析、PRD 与方案设计、原型设计、数据分析与跨团队推进。',
-    metric: '5+ YRS',
+    nameEn: 'Skill AIPM',
+    subtitle: 'Agent Skills for AIPM',
+    description:
+      '为 AI 产品经理打造的 Agent Skills：产品决策链（BRD→MRD→PRD）、求职链路、能力建设与知识沉淀。',
+    metric: 'Python · Agent Skills',
+    href: 'https://github.com/hyejeongwong-max/skill-AIPM',
   },
   {
     index: '04',
-    name: '行业与业务理解',
-    nameEn: 'Domain',
-    subtitle: 'Domain Knowledge',
-    description: '媒体与内容行业（人民网 5 年+）、教育与志愿填报场景（CEP 志愿专家）。',
-    metric: 'Media · Edu',
+    nameEn: 'AI Weekly Digest',
+    subtitle: 'Weekly AI Digest Skill',
+    description:
+      '扫 60+ 个顶级 AI Builder 的 X 账号，只留当天能用的工具、工作流和提示词，产出中文周报。',
+    metric: 'Agent Skill · Weekly',
+    href: 'https://github.com/hyejeongwong-max/ai-weekly-digest',
   },
   {
     index: '05',
-    name: '工具栈',
-    nameEn: 'Toolkit',
-    subtitle: 'Tools & Stack',
-    description: 'Figma、Axure、SQL、数据分析工具与主流 AI 工具（清单待补充）。',
-    metric: 'Figma · SQL',
+    nameEn: 'Travel Viz',
+    subtitle: 'Travel Plan Viz Skill',
+    description:
+      '一句话把旅行行程变成单文件 HTML：交互地图 + 每日时间轴 + 订票倒推提醒，手机优先、文字离线可读。',
+    metric: 'JavaScript · Single HTML',
+    href: 'https://github.com/hyejeongwong-max/hyejeong-travel-viz',
+  },
+  {
+    index: '06',
+    nameEn: 'Leader',
+    subtitle: 'Goal Brief for Agents',
+    description:
+      '把一句话的想法拆成 AI Agent 能独立跑完的目标任务书，直接可跑，适用于把活分给多个 Agent 并行。',
+    metric: 'Skill · Task Brief',
+    href: 'https://github.com/hyejeongwong-max/hyejeong-skills/tree/main/leader',
   },
 ];
 
@@ -59,9 +73,12 @@ function SkillRow({ skill, i }: { skill: Skill; i: number }) {
 
   return (
     <FadeIn delay={i * 0.08} y={24}>
-      <div
+      <a
         className="skill-row"
         data-flow-from={flowFrom}
+        href={skill.href}
+        target="_blank"
+        rel="noreferrer"
       >
         {/* base content */}
         <div className="skill-row__base">
@@ -84,14 +101,14 @@ function SkillRow({ skill, i }: { skill: Skill; i: number }) {
                 <b>{skill.nameEn}</b>
                 <em>
                   <i />
-                  Verified
+                  GitHub
                 </em>
                 <strong>↗</strong>
               </div>
             ))}
           </div>
         </div>
-      </div>
+      </a>
     </FadeIn>
   );
 }

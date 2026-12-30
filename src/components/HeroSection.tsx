@@ -23,11 +23,11 @@ const HERO_VIDEO_SRC =
   'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261218_054310_26f090bf-bf97-45b6-bcc1-47d82c746564.mp4';
 
 const NAV_LINKS = [
-  { label: 'About', href: '#about' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Articles', href: '#articles' },
-  { label: 'Contact', href: '#contact' },
+  { label: '关于我', href: '#about' },
+  { label: '产品', href: '#projects' },
+  { label: '技能', href: '#skills' },
+  { label: '文章', href: '#articles' },
+  { label: '联系', href: '#contact' },
 ];
 
 const FOCUS_TAGS = ['AI Native Product', 'Design Systems', 'Open Source'];
@@ -89,7 +89,7 @@ export default function HeroSection() {
       <FadeIn as="nav" delay={0} y={-20} className="site-nav">
         <div className="site-nav__inner">
           <a className="site-nav__brand" href="#top" aria-label="HyeJeong home">
-            <span className="site-nav__brand-role">AI Product Manager</span>
+            <span className="site-nav__brand-role">AI 产品经理</span>
           </a>
 
           <div className="site-nav__links">
@@ -101,7 +101,7 @@ export default function HeroSection() {
           </div>
 
           <a className="site-nav__resume" href="#">
-            Resume
+            简历
             <ArrowUpRight />
           </a>
         </div>

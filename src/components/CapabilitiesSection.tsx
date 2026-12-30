@@ -15,23 +15,23 @@ type ContactItem = {
 const CONTACTS: ContactItem[] = [
   {
     number: '01',
-    name: 'Email / 邮箱',
+    name: '邮箱/ wanghuijing6670@163.com',
     description: '商务合作、工作机会或项目交流，点击复制邮箱地址。',
     kind: 'copy',
   },
   {
     number: '02',
-    name: 'WeChat / 微信',
-    description: '添加好友请备注来意，悬浮查看二维码。',
+    name: '微信',
+    description: '想一起做点有意思的事吗？联系我吧',
     kind: 'qr',
-    qrImage: 'wechat-qr.svg',
+    qrImage: 'wechat-qr.jpg',
   },
   {
     number: '03',
     name: 'GitHub',
-    description: '开源项目、代码实践与 AI 产品实验。【GitHub 主页待补充】',
+    description: '开源项目、代码实践与 AI 产品实验。',
     kind: 'link',
-    href: '#',
+    href: 'https://github.com/hyejeongwong-max',
   },
   {
     number: '04',
@@ -114,7 +114,7 @@ export default function ContactListSection() {
               </span>
               <div className="flex min-w-0 flex-col gap-2 md:gap-4">
                 <h3
-                  className="font-medium uppercase text-[#0C0C0C]"
+                  className={`font-medium text-[#0C0C0C] ${item.kind === 'copy' ? '' : 'uppercase'}`}
                   style={{ fontSize: 'clamp(1rem, 2.2vw, 2.1rem)' }}
                 >
                   {item.name}
@@ -159,7 +159,10 @@ export default function ContactListSection() {
                     <span className="contact-row__qr-img">
                       <img src={item.qrImage} alt="微信二维码" />
                     </span>
-                    <span className="contact-row__qr-cap">微信扫码添加好友</span>
+                    <span className="contact-row__qr-cap">
+                      <strong>扫码添加微信</strong>
+                      <em>请备注来意</em>
+                    </span>
                   </span>
                 </div>
               ) : (

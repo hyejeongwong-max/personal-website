@@ -116,6 +116,8 @@ export default function ArticlesSection() {
       if (mobile.matches) {
         cards.forEach((card) => {
           card.style.transform = '';
+          const inner = card.querySelector<HTMLElement>('.deck-article__inner');
+          if (inner) inner.style.opacity = '';
         });
         if (bar) bar.style.width = '100%';
         return;
@@ -156,9 +158,25 @@ export default function ArticlesSection() {
         card.style.transform = `translate(-50%, 0) translate3d(${x.toFixed(
           1,
         )}px, ${y.toFixed(1)}px, 0)`;
+
+        const inner = card.querySelector<HTMLElement>('.deck-article__inner');
+        if (inner) {
+          const reveal =
+            i === 0
+              ? 1
+              : Math.min(1, Math.max(0, (fan - 0.45) / 0.45));
+          inner.style.opacity = reveal.toFixed(3);
+        }
       });
 
-      if (bar) bar.style.width = `${(p * 100).toFixed(2)}%`;
+      if (bar) {
+        bar.style.width = `${(p * 100).toFixed(2)}%`;
+        const track = bar.parentElement;
+        if (track) {
+          const cardH = (cardW * 32) / 27;
+          track.style.top = `${arena.offsetTop + cardH + 72}px`;
+        }
+      }
     };
 
     const onScroll = () => {
@@ -202,6 +220,7 @@ export default function ArticlesSection() {
                 className="deck-article"
                 style={{ zIndex: ARTICLES.length - i }}
               >
+                <div className="deck-article__inner">
                 <span className="deck-article__num" aria-hidden="true">
                   {String(i + 1).padStart(2, '0')}
                 </span>
@@ -228,6 +247,7 @@ export default function ArticlesSection() {
                     <ArrowUpRight />
                   </span>
                 </span>
+                </div>
               </a>
             ))}
           </div>
