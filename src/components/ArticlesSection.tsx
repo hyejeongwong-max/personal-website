@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import FadeIn from './FadeIn';
 
 function ArrowUpRight() {
@@ -50,47 +51,108 @@ const ARTICLES: Article[] = [
       '传统内容产品经理转向 AI 产品，需要补齐哪些能力，以及我踩过的那些坑。（正文待补充）',
     href: '#',
   },
+  {
+    date: '2026.06',
+    tag: '评测',
+    title: 'AI 产品评测方法：如何判断一个模型能不能上线',
+    excerpt:
+      '从真实任务集、评测维度到线上数据闭环，一套可复用的 AI 能力评测框架。（正文待补充）',
+    href: '#',
+  },
 ];
 
 export default function ArticlesSection() {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const railRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    const viewport = viewportRef.current;
+    const rail = railRef.current;
+    const bar = barRef.current;
+    if (!wrap || !viewport || !rail) return;
+
+    const mobile = window.matchMedia('(max-width: 880px)');
+    let raf = 0;
+
+    const update = () => {
+      raf = 0;
+      if (mobile.matches) {
+        rail.style.transform = '';
+        if (bar) bar.style.width = '100%';
+        return;
+      }
+      const rect = wrap.getBoundingClientRect();
+      const scrollable = wrap.offsetHeight - window.innerHeight;
+      const p =
+        scrollable > 0 ? Math.min(1, Math.max(0, -rect.top / scrollable)) : 0;
+      const maxShift = Math.max(0, rail.scrollWidth - viewport.clientWidth);
+      rail.style.transform = `translate3d(${-p * maxShift}px, 0, 0)`;
+      if (bar) bar.style.width = `${(p * 100).toFixed(2)}%`;
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', update);
+    mobile.addEventListener?.('change', update);
+
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', update);
+      mobile.removeEventListener?.('change', update);
+    };
+  }, []);
+
   return (
-    <section
-      id="articles"
-      className="relative z-10 bg-[#0C0C0C] px-6 pb-10 pt-10 md:px-10 md:pb-[60px] md:pt-[60px] lg:px-16"
-    >
-      <div className="mx-auto max-w-[1200px]">
-        <FadeIn y={40}>
-          <h2
-            className="hero-heading serif-heavy mb-10 text-center font-black uppercase tracking-tight sm:mb-14 md:mb-16"
-            style={{ fontSize: 'clamp(3rem, 6vw, 84px)' }}
-          >
-            Articles
-          </h2>
-        </FadeIn>
+    <section id="articles" className="relative z-10 bg-[#0C0C0C]">
+      <div ref={wrapRef} className="articles-deck">
+        <div className="articles-stage">
+          <FadeIn y={40}>
+            <h2
+              className="hero-heading serif-heavy mb-10 text-center font-black uppercase tracking-tight sm:mb-14 md:mb-16"
+              style={{ fontSize: 'clamp(3rem, 6vw, 84px)' }}
+            >
+              Articles
+            </h2>
+          </FadeIn>
 
-        <div className="articles-list">
-          {ARTICLES.map((article, i) => (
-            <FadeIn key={article.title} delay={i * 0.1} y={22}>
-              <a href={article.href} className="article-row">
-                <span className="article-row__index">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
+          <div ref={viewportRef} className="articles-viewport">
+            <div ref={railRef} className="articles-rail">
+              {ARTICLES.map((article, i) => (
+                <a key={article.title} href={article.href} className="deck-article">
+                  <span className="deck-article__num" aria-hidden="true">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
 
-                <div className="article-row__main">
-                  <div className="article-row__meta">
-                    <span className="article-row__tag">{article.tag}</span>
-                    <span>{article.date}</span>
+                  <div className="deck-article__top">
+                    <span className="deck-article__tag">{article.tag}</span>
+                    <span className="deck-article__date">{article.date}</span>
                   </div>
-                  <h3 className="article-row__title">{article.title}</h3>
-                  <p className="article-row__excerpt">{article.excerpt}</p>
-                </div>
 
-                <span className="article-row__arrow" aria-hidden="true">
-                  <ArrowUpRight />
-                </span>
-              </a>
-            </FadeIn>
-          ))}
+                  <h3 className="deck-article__title">{article.title}</h3>
+                  <p className="deck-article__excerpt">{article.excerpt}</p>
+
+                  <span className="deck-article__more">
+                    Read Article
+                    <span className="deck-article__arrow">
+                      <ArrowUpRight />
+                    </span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div className="articles-progress" aria-hidden="true">
+            <span ref={barRef} />
+          </div>
         </div>
       </div>
     </section>
